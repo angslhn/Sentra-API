@@ -74,3 +74,66 @@ export const me = async (req: Request, res: Response, next: NextFunction): Promi
     next(err);
   }
 };
+
+/**
+ * Mengubah kata sandi pengguna yang sedang masuk. Kata sandi saat ini wajib
+ * cocok; kata sandi baru harus diulang pada `confirmPassword`.
+ *
+ * @param req - request; body berisi `currentPassword`, `newPassword`,
+ *   `confirmPassword`.
+ * @param res - response.
+ * @param next - meneruskan error ke error handler global.
+ * @returns tidak ada.
+ */
+export const changePassword = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const user = requireUser(req);
+    const input = AuthValidator.validateChangePassword(req.body);
+
+    await AuthService.changePassword(user.id, input);
+
+    res.set('Cache-Control', 'private, no-store');
+    res.status(200).json(buildSuccess('Berhasil', 'Kata sandi berhasil diubah.'));
+  } catch (err: unknown) {
+    next(err);
+  }
+};
+
+/**
+ * Membuat ulang kode recovery pengguna yang sedang masuk. Kode baru
+ * dikembalikan sekali; kode lama otomatis tidak berlaku.
+ *
+ * @param req - request; body berisi `currentPassword`.
+ * @param res - response.
+ * @param next - meneruskan error ke error handler global.
+ * @returns tidak ada.
+ */
+export const regenerateRecoveryCode = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const user = requireUser(req);
+    const input = AuthValidator.validateRegenerateRecoveryCode(req.body);
+
+    const result = await AuthService.regenerateRecoveryCode(user.id, input);
+
+    res.set('Cache-Control', 'private, no-store');
+    res
+      .status(200)
+      .json(
+        buildSuccess(
+          'Berhasil',
+          'Kode recovery baru dibuat. Simpan kode ini; kode lama tidak berlaku lagi.',
+          result,
+        ),
+      );
+  } catch (err: unknown) {
+    next(err);
+  }
+};

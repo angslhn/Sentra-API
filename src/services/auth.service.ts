@@ -6,7 +6,13 @@ import * as Password from '@/lib/password.js';
 import * as UserQuery from '@/queries/user.js';
 import * as Datetime from '@/utils/datetime.js';
 
-import type { RegisterInput, SignInInput, UserData } from '@/@types/globals.js';
+import type {
+  ChangePasswordInput,
+  RegisterInput,
+  RegenerateRecoveryCodeInput,
+  SignInInput,
+  UserData,
+} from '@/@types/globals.js';
 
 /**
  * Hash dummy dengan format yang sama seperti hash asli. Dipakai saat username
@@ -155,4 +161,69 @@ export const getCurrentUser = async (userId: string): Promise<UserResponse> => {
   }
 
   return toUserResponse(user);
+};
+
+/**
+ * Memastikan kata sandi saat ini cocok sebelum aksi sensitif (ubah kata sandi,
+ * regenerasi kode recovery). Akun yang tokennya valid tetapi sudah tidak ada
+ * diperlakukan sebagai sesi tidak valid.
+ *
+ * @param userId - ID pengguna dari sesi.
+ * @param currentPassword - kata sandi saat ini dari client.
+ * @returns tidak ada.
+ */
+const verifyCurrentPassword = async (userId: string, currentPassword: string): Promise<void> => {
+  const user = await UserQuery.findAuthById(userId);
+
+  if (!user) {
+    throw new ResponseError(
+      401,
+      'Tidak Terautentikasi',
+      'Sesi tidak valid. Silakan masuk kembali.',
+    );
+  }
+
+  const valid = await Password.verifyPassword(currentPassword, user.password_hash);
+
+  if (!valid) {
+    throw new ResponseError(400, 'Kata Sandi Salah', 'Kata sandi saat ini tidak cocok.');
+  }
+};
+
+/**
+ * Mengubah kata sandi setelah memverifikasi kata sandi saat ini. Token yang
+ * sudah beredar belum dicabut (belum ada mekanisme revoke); kata sandi baru
+ * berlaku untuk login berikutnya.
+ *
+ * @param userId - ID pengguna dari sesi.
+ * @param input - kata sandi saat ini dan kata sandi baru.
+ * @returns tidak ada.
+ */
+export const changePassword = async (userId: string, input: ChangePasswordInput): Promise<void> => {
+  await verifyCurrentPassword(userId, input.currentPassword);
+
+  const passwordHash = await Password.hashPassword(input.newPassword);
+
+  await UserQuery.updatePasswordHash(userId, passwordHash);
+};
+
+/**
+ * Membuat ulang kode recovery setelah memverifikasi kata sandi saat ini. Kode
+ * lama otomatis tidak berlaku karena hash-nya ditimpa.
+ *
+ * @param userId - ID pengguna dari sesi.
+ * @param input - kata sandi saat ini.
+ * @returns kode recovery baru (hanya ditampilkan sekali).
+ */
+export const regenerateRecoveryCode = async (
+  userId: string,
+  input: RegenerateRecoveryCodeInput,
+): Promise<{ recoveryCode: string }> => {
+  await verifyCurrentPassword(userId, input.currentPassword);
+
+  const recoveryCode = Credential.generateRecoveryCode();
+
+  await UserQuery.updateRecoveryCodeHash(userId, Credential.hashRecoveryCode(recoveryCode));
+
+  return { recoveryCode };
 };
