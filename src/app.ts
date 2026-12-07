@@ -6,6 +6,7 @@ import { env } from '@/config/env.js';
 import { ResponseError } from '@/helpers/response-error.js';
 import { buildSuccess } from '@/helpers/response.js';
 import { globalError } from '@/middlewares/global-error.js';
+import authRouter from '@/routes/auth.route.js';
 
 import type { NextFunction, Request, Response } from 'express';
 
@@ -73,6 +74,8 @@ app.use(
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
 app.get('/health', healthCheck);
+
+app.use('/api/auth', authRouter);
 
 app.use(notFound);
 app.use(globalError);
