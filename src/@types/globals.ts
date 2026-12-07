@@ -57,3 +57,8 @@ export type ChangePasswordInput = {
   currentPassword: string;
   newPassword: string;
 };
+
+/** Input regenerasi kode recovery yang sudah divalidasi. */
+export type RegenerateRecoveryCodeInput = {
+  currentPassword: string;
+};
