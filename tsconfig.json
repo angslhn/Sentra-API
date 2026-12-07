@@ -15,6 +15,7 @@
     "paths": {
       "@/*": ["./*"]
     },
+    "ignoreDeprecations": "6.0",
     "resolveJsonModule": true,
 
     /* --- Strict Type Checking --- */
