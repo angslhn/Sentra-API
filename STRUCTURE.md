@@ -4,9 +4,9 @@ Acuan penempatan berkas agar konsisten seiring pertumbuhan proyek **Sentra**
 (backend IoT Smart Home & Smart City). Dokumen ini melengkapi `AGENTS.md`
 (aturan kerja) dan `SKILL.md` (pola penulisan kode).
 
-> Saat ini folder `src/` belum berisi kode dan `database/schema.sql` masih
-> kosong. Struktur di bawah adalah **target** yang wajib diikuti saat
-> implementasi dimulai.
+> `database/schema.sql` sudah berisi skema awal dan `src/` sudah diisi lapisan
+> fondasi (`config/`, `lib/`, `helpers/`, `middlewares/`). Struktur di bawah
+> adalah **target** yang wajib diikuti saat fitur berikutnya ditambahkan.
 
 ---
 

@@ -145,7 +145,8 @@ cd sentra
 # Instal dependensi
 npm install
 
-# Buat berkas .env di root proyek, lalu isi variabelnya (lihat tabel di bawah)
+# Salin contoh env, lalu isi nilainya
+cp .env.example .env
 
 # Jalankan di mode development
 npm run dev
@@ -153,15 +154,18 @@ npm run dev
 
 ### Environment Variables
 
-Proyek memakai `dotenv-flow`. Buat berkas `.env` di root proyek (jangan di-commit).
+Proyek memakai `dotenv-flow`. Salin `.env.example` menjadi `.env` di root proyek, lalu isi nilainya (jangan di-commit). Variabel wajib yang kosong menggagalkan startup.
 
-| Variabel       | Wajib | Keterangan                                 |
-| -------------- | ----- | ------------------------------------------ |
-| `NODE_ENV`     | Ya    | Mode aplikasi (`development`/`production`) |
-| `PORT`         | Ya    | Port HTTP server                           |
-| `DATABASE_URL` | Ya    | Connection string PostgreSQL               |
-
-> Daftar final akan dilengkapi saat lapisan `config/` dan koneksi database dibuat.
+| Variabel                       | Wajib | Default       | Keterangan                                        |
+| ------------------------------ | ----- | ------------- | ------------------------------------------------- |
+| `NODE_ENV`                     | Tidak | `development` | Mode aplikasi (`development`/`test`/`production`) |
+| `PORT`                         | Tidak | `3000`        | Port HTTP server                                  |
+| `DATABASE_URL`                 | Ya    | —             | Connection string PostgreSQL                      |
+| `JWT_SECRET`                   | Ya    | —             | Secret penanda tangan JWT, minimal 32 karakter    |
+| `CORS_ORIGIN`                  | Tidak | kosong        | Origin dashboard yang diizinkan, dipisahkan koma  |
+| `TELEMETRY_RETENTION_DAYS`     | Tidak | `7`           | Retensi telemetri dalam hari                      |
+| `DEVICE_OFFLINE_AFTER_SECONDS` | Tidak | `60`          | Ambang perangkat dianggap offline                 |
+| `COMMAND_TTL_SECONDS`          | Tidak | `30`          | Umur command sebelum ditandai `expired`           |
 
 ### Scripts
 
