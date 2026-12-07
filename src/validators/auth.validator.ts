@@ -2,7 +2,12 @@ import { ResponseError } from '@/helpers/response-error.js';
 
 import * as UserInput from '@/validators/inputs/user.input.js';
 
-import type { ChangePasswordInput, RegisterInput, SignInInput } from '@/@types/globals.js';
+import type {
+  ChangePasswordInput,
+  RegisterInput,
+  RegenerateRecoveryCodeInput,
+  SignInInput,
+} from '@/@types/globals.js';
 
 /**
  * Mengambil body mentah sebagai record tanpa mempercayai tipenya. Body yang
@@ -99,4 +104,22 @@ export const validateChangePassword = (body: unknown): ChangePasswordInput => {
   }
 
   return { currentPassword, newPassword };
+};
+
+/**
+ * Memvalidasi body regenerasi kode recovery. Hanya kata sandi saat ini yang
+ * dibutuhkan; kode baru dibuat server.
+ *
+ * @param body - `req.body` mentah.
+ * @returns input regenerasi bersih.
+ */
+export const validateRegenerateRecoveryCode = (body: unknown): RegenerateRecoveryCodeInput => {
+  const source = asRecord(body);
+  const currentPassword = source['currentPassword'];
+
+  if (typeof currentPassword !== 'string' || currentPassword.length === 0) {
+    throw new ResponseError(400, 'Input Tidak Valid', 'Kata sandi saat ini wajib diisi.');
+  }
+
+  return { currentPassword };
 };
