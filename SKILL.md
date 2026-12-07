@@ -809,6 +809,11 @@ aman untuk data yang sudah ada (kolom baru yang `NOT NULL` perlu default
 atau tahap backfill). **Kolom waktu wajib UTC** (`timestamptz` di
 PostgreSQL).
 
+`schema.sql` menggambarkan DB baru dari nol, jadi **tidak** memakai
+`IF NOT EXISTS`. Idempotensi (`IF NOT EXISTS`, `ADD COLUMN IF NOT
+EXISTS`, dsb.) hanya dipakai di file `migrations/` yang dijalankan pada
+DB yang sudah berisi.
+
 ### 5.7 Memvalidasi SQL Raw
 
 Salah ketik pada `JOIN`/alias/nama kolom baru ketahuan saat query jalan.

@@ -85,12 +85,13 @@ tersebut sudah dibuat di proyek ini).
 Menyimpan skema dan migrasi database. Berada di root repo sebagai
 sibling `src/` karena bukan bagian dari kode aplikasi.
 
-| Aturan       | Keterangan                                                   |
-| ------------ | ------------------------------------------------------------ |
-| Isi          | `schema.sql` (sumber kebenaran) + `migrations/NNNN_nama.sql` |
-| Migrasi      | Berurutan manual, tidak pernah diedit setelah dijalankan     |
-| Waktu        | Kolom waktu wajib UTC (`timestamptz` untuk PostgreSQL)       |
-| Scope commit | `database`                                                   |
+| Aturan       | Keterangan                                                         |
+| ------------ | ------------------------------------------------------------------ |
+| Isi          | `schema.sql` (sumber kebenaran) + `migrations/NNNN_nama.sql`       |
+| Migrasi      | Berurutan manual, tidak pernah diedit setelah dijalankan           |
+| Idempotensi  | `IF NOT EXISTS` hanya di `migrations/`; `schema.sql` untuk DB baru |
+| Waktu        | Kolom waktu wajib UTC (`timestamptz` untuk PostgreSQL)             |
+| Scope commit | `database`                                                         |
 
 ### 3.2 `src/@types/`
 
