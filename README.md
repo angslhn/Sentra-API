@@ -13,8 +13,10 @@
 **Sentra** adalah backend terpusat yang mengelola perangkat IoT pada dua skala: rumah pintar dan kota pintar. Dibangun dengan **Node.js, Express, TypeScript, dan PostgreSQL**, aplikasi ini memadukan REST API untuk operasi request-response dengan WebSocket untuk aliran data sensor dan status perangkat secara real-time.
 
 > **Status:** backend masih tahap awal. Skema database awal sudah ada di
-> `database/schema.sql`; lapisan `src/` belum diisi, sehingga dokumen ini masih
-> menjadi acuan target pengembangan.
+> `database/schema.sql`, begitu pula lapisan fondasi (`config/`, `lib/`,
+> `helpers/`, `middlewares/`) serta entry point `app.ts` dan `server.ts`.
+> Endpoint bisnis belum diisi, sehingga dokumen ini masih menjadi acuan target
+> pengembangan.
 
 ---
 
@@ -82,7 +84,7 @@
 sentra/
 ├── database/
 │   └── schema.sql                   Skema database awal
-├── src/                             Kode aplikasi (masih kosong)
+├── src/                             Kode aplikasi
 │   ├── @types/                      Tipe global TypeScript
 │   ├── config/                      Environment dan konstanta
 │   ├── controllers/                 Terima req/res, panggil service
@@ -150,6 +152,9 @@ cp .env.example .env
 
 # Jalankan di mode development
 npm run dev
+
+# Cek server (respons: {"title":"OK","message":"Server berjalan."})
+curl http://localhost:3000/health
 ```
 
 ### Environment Variables
@@ -173,7 +178,7 @@ Proyek memakai `dotenv-flow`. Salin `.env.example` menjadi `.env` di root proyek
 | ------------------ | ------------------------------------------- |
 | `npm run dev`      | Jalankan server dengan Nodemon (hot reload) |
 | `npm run build`    | Kompilasi TypeScript ke `dist/`             |
-| `npm start`        | Jalankan hasil build (`dist/index.js`)      |
+| `npm start`        | Jalankan hasil build (`dist/server.js`)     |
 | `npm run lint`     | Periksa kode dengan ESLint                  |
 | `npm run lint:fix` | Perbaiki pelanggaran lint otomatis          |
 | `npm run format`   | Format kode dengan Prettier                 |
@@ -211,7 +216,7 @@ Dokumen proyek berikut semuanya berupa berkas `*.md`; dokumen konvensi dibaca be
 ## Roadmap
 
 - [x] Skema database PostgreSQL (`database/schema.sql`): akun, zona, perangkat, channel, state, telemetri, perintah
-- [ ] Lapisan fondasi backend: config, koneksi PostgreSQL, helper response, middleware error
+- [ ] Lapisan fondasi backend: config, koneksi PostgreSQL, helper response, middleware error, entry point Express
 - [ ] Autentikasi pengguna dan otorisasi per perangkat/zona
 - [ ] REST API manajemen perangkat dan pengiriman perintah aktuator
 - [ ] WebSocket untuk telemetri dan status perangkat real-time

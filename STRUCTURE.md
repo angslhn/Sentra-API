@@ -5,8 +5,9 @@ Acuan penempatan berkas agar konsisten seiring pertumbuhan proyek **Sentra**
 (aturan kerja) dan `SKILL.md` (pola penulisan kode).
 
 > `database/schema.sql` sudah berisi skema awal dan `src/` sudah diisi lapisan
-> fondasi (`config/`, `lib/`, `helpers/`, `middlewares/`). Struktur di bawah
-> adalah **target** yang wajib diikuti saat fitur berikutnya ditambahkan.
+> fondasi (`config/`, `lib/`, `helpers/`, `middlewares/`) serta entry point
+> (`app.ts`, `server.ts`). Struktur di bawah adalah **target** yang wajib
+> diikuti saat fitur berikutnya ditambahkan.
 
 ---
 
