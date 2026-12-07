@@ -29,6 +29,26 @@ export const findByUsername = async (username: string): Promise<UserAuthData | u
 };
 
 /**
+ * Mengambil akun berdasarkan ID termasuk kolom rahasia, untuk aksi yang
+ * memverifikasi kata sandi saat ini.
+ *
+ * @param id - ID pengguna.
+ * @returns baris akun lengkap, atau `undefined` bila tidak ada.
+ */
+export const findAuthById = async (id: string): Promise<UserAuthData | undefined> => {
+  const result = await pool.query<UserAuthData>(
+    `
+      SELECT ${AUTH_COLUMNS}
+        FROM users
+      WHERE id = $1
+    `,
+    [id],
+  );
+
+  return result.rows[0];
+};
+
+/**
  * Mengambil akun berdasarkan ID tanpa kolom rahasia.
  *
  * @param id - ID pengguna.
@@ -97,5 +117,47 @@ export const updateLastLoginAt = async (id: string): Promise<void> => {
        WHERE id = $1
     `,
     [id],
+  );
+};
+
+/**
+ * Mengganti hash kata sandi.
+ *
+ * @param id - ID pengguna.
+ * @param passwordHash - hash kata sandi baru.
+ * @returns tidak ada.
+ */
+export const updatePasswordHash = async (id: string, passwordHash: string): Promise<void> => {
+  await pool.query(
+    `
+      UPDATE users
+         SET password_hash = $2,
+             updated_at = now()
+       WHERE id = $1
+    `,
+    [id, passwordHash],
+  );
+};
+
+/**
+ * Mengganti hash kode recovery. Kode lama otomatis tidak berlaku karena
+ * hash-nya ditimpa.
+ *
+ * @param id - ID pengguna.
+ * @param recoveryCodeHash - hash kode recovery baru.
+ * @returns tidak ada.
+ */
+export const updateRecoveryCodeHash = async (
+  id: string,
+  recoveryCodeHash: string,
+): Promise<void> => {
+  await pool.query(
+    `
+      UPDATE users
+         SET recovery_code_hash = $2,
+             updated_at = now()
+       WHERE id = $1
+    `,
+    [id, recoveryCodeHash],
   );
 };
