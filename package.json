@@ -1,0 +1,63 @@
+{
+  "name": "sentra",
+  "version": "1.0.0",
+  "author": "Aang Solihin",
+  "description": "",
+  "type": "module",
+  "main": "./dist/index.js",
+  "keywords": [
+    "smarthome",
+    "smartcity",
+    "express",
+    "javascript",
+    "api"
+  ],
+  "scripts": {
+    "dev": "nodemon",
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
+    "start": "node dist/index.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,mjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md}": [
+      "prettier --write"
+    ]
+  },
+  "dependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/dotenv-flow": "^4.1.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "cors": "^2.8.6",
+    "dotenv-flow": "^4.1.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "pg": "^8.23.1",
+    "tsc-alias": "^1.9.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-prettier": "^5.5.7",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.2",
+    "typescript-eslint": "^8.74.0"
+  }
+}

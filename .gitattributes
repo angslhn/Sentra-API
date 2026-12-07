@@ -1,0 +1,2 @@
+# Hook husky harus tetap LF agar tidak gagal dieksekusi di Git Bash.
+.husky/* text eol=lf
