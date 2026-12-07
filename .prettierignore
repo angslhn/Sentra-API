@@ -1,2 +1,7 @@
 node_modules/
 dist/
+
+# Prettier tidak punya parser untuk SQL dan berkas env.
+database/
+.env
+.env.*
