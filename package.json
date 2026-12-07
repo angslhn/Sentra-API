@@ -4,7 +4,7 @@
   "author": "Aang Solihin",
   "description": "",
   "type": "module",
-  "main": "./dist/index.js",
+  "main": "./dist/server.js",
   "keywords": [
     "smarthome",
     "smartcity",
@@ -15,7 +15,7 @@
   "scripts": {
     "dev": "nodemon",
     "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
-    "start": "node dist/index.js",
+    "start": "node dist/server.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
