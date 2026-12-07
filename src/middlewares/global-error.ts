@@ -4,10 +4,50 @@ import { buildError } from '@/helpers/response.js';
 
 import type { NextFunction, Request, Response } from 'express';
 
+/** Error dari Express/body parser yang membawa status HTTP pada propertinya. */
+interface HttpError extends Error {
+  status?: number;
+  statusCode?: number;
+}
+
+/** Status 4xx dari body parser dan pesan generik yang aman ditampilkan. */
+const CLIENT_ERROR_RESPONSES: Record<number, { title: string; message: string }> = {
+  400: { title: 'Input Tidak Valid', message: 'Body request tidak valid.' },
+  413: { title: 'Payload Terlalu Besar', message: 'Body request melebihi batas ukuran.' },
+  415: { title: 'Tipe Konten Tidak Didukung', message: 'Gunakan Content-Type application/json.' },
+};
+
+/** Pesan cadangan untuk error 4xx lain yang tidak punya pemetaan khusus. */
+const DEFAULT_CLIENT_ERROR = {
+  title: 'Request Tidak Valid',
+  message: 'Request tidak dapat diproses.',
+};
+
+/**
+ * Mengambil status 4xx dari error Express/body parser (mis. JSON tidak valid
+ * atau body terlalu besar). Status 5xx dan error tanpa status tidak diambil
+ * supaya pesan internal tidak ikut keluar.
+ *
+ * @param err - error yang diterima.
+ * @returns status 4xx, atau `undefined` bila bukan error client yang dikenal.
+ */
+const getClientErrorStatus = (err: unknown): number | undefined => {
+  if (!(err instanceof Error)) return undefined;
+
+  const candidate = err as HttpError;
+  const status = candidate.status ?? candidate.statusCode;
+
+  if (typeof status !== 'number' || !Number.isInteger(status)) return undefined;
+  if (status < 400 || status >= 500) return undefined;
+
+  return status;
+};
+
 /**
  * Error handler global. `ResponseError` dikirim apa adanya (status, judul,
- * pesan); error lain diubah menjadi 500 generik. Stack dan detail internal
- * hanya masuk log, tidak pernah ke response.
+ * pesan); error 4xx dari body parser dipetakan ke pesan generik; error lain
+ * diubah menjadi 500 generik. Stack dan detail internal hanya masuk log,
+ * tidak pernah ke response.
  *
  * @param err - error yang diteruskan controller/middleware lewat `next(err)`.
  * @param _req - request (tidak dipakai).
@@ -33,6 +73,15 @@ export const globalError = (
     if (err.statusCode >= 500) logger.error('Request gagal.', err);
 
     res.status(err.statusCode).json(buildError(err.title, err.message));
+    return;
+  }
+
+  const clientStatus = getClientErrorStatus(err);
+
+  if (clientStatus !== undefined) {
+    const body = CLIENT_ERROR_RESPONSES[clientStatus] ?? DEFAULT_CLIENT_ERROR;
+
+    res.status(clientStatus).json(buildError(body.title, body.message));
     return;
   }
 
