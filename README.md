@@ -12,7 +12,9 @@
 
 **Sentra** adalah backend terpusat yang mengelola perangkat IoT pada dua skala: rumah pintar dan kota pintar. Dibangun dengan **Node.js, Express, TypeScript, dan PostgreSQL**, aplikasi ini memadukan REST API untuk operasi request-response dengan WebSocket untuk aliran data sensor dan status perangkat secara real-time.
 
-> **Status:** backend masih tahap awal. Skema database (`database/schema.sql`) dan lapisan `src/` belum diisi; dokumen ini menjadi acuan target pengembangan.
+> **Status:** backend masih tahap awal. Skema database awal sudah ada di
+> `database/schema.sql`; lapisan `src/` belum diisi, sehingga dokumen ini masih
+> menjadi acuan target pengembangan.
 
 ---
 
@@ -79,7 +81,7 @@
 ```text
 sentra/
 ├── database/
-│   └── schema.sql                   Skema database (masih kosong)
+│   └── schema.sql                   Skema database awal
 ├── src/                             Kode aplikasi (masih kosong)
 │   ├── @types/                      Tipe global TypeScript
 │   ├── config/                      Environment dan konstanta
@@ -174,7 +176,7 @@ Proyek memakai `dotenv-flow`. Buat berkas `.env` di root proyek (jangan di-commi
 
 ### Setup Database
 
-Skema database berada di `database/schema.sql`. Setelah berkas diisi, terapkan ke PostgreSQL:
+Skema awal berada di `database/schema.sql`. Terapkan ke PostgreSQL:
 
 ```bash
 psql "$DATABASE_URL" -f database/schema.sql
@@ -204,7 +206,7 @@ Dokumen proyek berikut semuanya berupa berkas `*.md`; dokumen konvensi dibaca be
 
 ## Roadmap
 
-- [ ] Skema database PostgreSQL (`database/schema.sql`): perangkat, zona, telemetri, perintah
+- [x] Skema database PostgreSQL (`database/schema.sql`): akun, zona, perangkat, channel, state, telemetri, perintah
 - [ ] Lapisan fondasi backend: config, koneksi PostgreSQL, helper response, middleware error
 - [ ] Autentikasi pengguna dan otorisasi per perangkat/zona
 - [ ] REST API manajemen perangkat dan pengiriman perintah aktuator

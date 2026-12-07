@@ -283,7 +283,7 @@ mengubah bentuk response.
 | `telemetry`       | Satu baris per paket telemetri (per jendela 10 detik); nilai tiap channel disimpan sebagai JSONB; tersimpan UTC                                                                                |
 | `commands`        | Antrean perintah, status, waktu kedaluwarsa, waktu ack                                                                                                                                         |
 
-Detail kolom, tipe, dan indeks ditulis saat pembuatan `database/schema.sql`.
+Detail kolom, tipe, constraint, dan indeks ada di `database/schema.sql`.
 
 ### 7.1 Penyimpanan Telemetri: PostgreSQL Murni vs TimescaleDB
 
