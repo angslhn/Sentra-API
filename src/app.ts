@@ -7,6 +7,11 @@ import { ResponseError } from '@/helpers/response-error.js';
 import { buildSuccess } from '@/helpers/response.js';
 import { globalError } from '@/middlewares/global-error.js';
 import authRouter from '@/routes/auth.route.js';
+import channelRouter from '@/routes/channel.route.js';
+import commandRouter from '@/routes/command.route.js';
+import deviceRouter from '@/routes/device.route.js';
+import telemetryRouter from '@/routes/telemetry.route.js';
+import zoneRouter from '@/routes/zone.route.js';
 
 import type { NextFunction, Request, Response } from 'express';
 
@@ -76,6 +81,15 @@ app.use(express.json({ limit: JSON_BODY_LIMIT }));
 app.get('/health', healthCheck);
 
 app.use('/api/auth', authRouter);
+app.use('/api/zones', zoneRouter);
+
+// Router bersarang dipasang sebelum router perangkat induk.
+app.use('/api/devices/:id/channels', channelRouter);
+app.use('/api/devices/:id/commands', commandRouter);
+app.use('/api/devices', deviceRouter);
+
+// Endpoint perangkat memakai autentikasi header, bukan JWT dashboard.
+app.use('/api/telemetry', telemetryRouter);
 
 app.use(notFound);
 app.use(globalError);

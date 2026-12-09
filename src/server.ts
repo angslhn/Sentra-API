@@ -3,7 +3,10 @@ import { createServer } from 'node:http';
 import { app } from '@/app.js';
 import { env } from '@/config/env.js';
 import { logger } from '@/helpers/logger.js';
+import { startJobs, stopJobs } from '@/jobs/scheduler.js';
 import { closePool, verifyConnection } from '@/lib/pg.js';
+import { closeWebSocketServer } from '@/lib/ws.js';
+import { attachWebSocket } from '@/websocket/hub.ws.js';
 
 /** Batas waktu menunggu request yang sedang berjalan selesai saat shutdown. */
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -26,6 +29,14 @@ const shutdown = async (reason: string, exitCode = 0): Promise<void> => {
   isShuttingDown = true;
 
   logger.info('Menutup server.', { reason });
+
+  stopJobs();
+
+  try {
+    await closeWebSocketServer();
+  } catch (err: unknown) {
+    logger.error('Gagal menutup server WebSocket.', err);
+  }
 
   const forceExit = setTimeout((): void => {
     logger.warn('Batas waktu shutdown terlampaui; koneksi diputus paksa.');
@@ -92,8 +103,12 @@ const start = async (): Promise<void> => {
       port: env.port,
       nodeEnv: env.nodeEnv,
     });
+
+    startJobs();
   });
 };
+
+attachWebSocket(server);
 
 server.on('error', (err: Error): void => {
   logger.error('Server HTTP gagal.', err);
